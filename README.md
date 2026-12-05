@@ -174,7 +174,13 @@ sources, since the tests import the built plugin.
 
 ### Running tests
 
+The tests are TypeScript and run on the Node.js test runner
+(`node:test`) with `node:assert/strict`, on Node.js 24 or later
+(`.nvmrc` selects 24). `npm run build` compiles `src/` and `test/`, and
+`npm test` runs the compiled tests in `dist-test/`:
+
 ```sh
+npm run build
 npm run test
 ```
 
@@ -183,11 +189,12 @@ npm run build                        # required before tests see your changes
 TEST_PATTERN=brand-entity npm run test-some
 ```
 
-The tests that call the Tillo sandbox are skipped unless credentials are
-present. To run them, copy
+Without credentials, the tests `list-float`, `list-brand` and `issue-gc`
+run against a local mock of the Tillo API. To run them against the Tillo
+sandbox, copy
 [`test/local-config-template.js`](test/local-config-template.js) to
-`test/local-config.js` and fill in your API key and secret — that file is
-gitignored.
+`test/local-config.js` and fill in your API key and secret (that file is
+gitignored), or set `TILLO_API_KEY` and `TILLO_SECRET`.
 
 ## Background
 

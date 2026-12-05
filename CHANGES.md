@@ -28,3 +28,10 @@ history.
 - README: Seneca 4 install line, plugins loaded by full name.
 - `repository.url` uses `git+https`, `publishConfig` sets public access, and
   the package includes `CHANGES.md`.
+- The tests use `node:assert/strict` instead of `@hapi/code`, which is
+  removed. `equal` is `equal` or `deepEqual`, `exist` is a null check,
+  `above` is a `>` check, `include` is `partialDeepStrictEqual`, and
+  `startWith` is `match` with an anchored pattern. The 8 tests are the same.
+  The repository has an `.nvmrc` that selects Node.js 24. The README test
+  notes say that the sandbox tests run against the local mock without
+  credentials.

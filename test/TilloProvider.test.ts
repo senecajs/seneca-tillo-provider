@@ -1,7 +1,7 @@
 /* Copyright © 2022-2026 Seneca Project Contributors, MIT License. */
 
 import { describe, test, before, after } from 'node:test'
-import { expect } from '@hapi/code'
+import assert from 'node:assert/strict'
 import path from 'path'
 import * as Fs from 'fs'
 import * as Http from 'http'
@@ -60,12 +60,12 @@ describe('TilloProvider', () => {
   test('happy', async () => {
     const seneca = await makeSeneca()
 
-    expect(TilloProvider).exist()
-    expect(TilloProviderDoc).exist()
+    assert.ok(null != TilloProvider)
+    assert.ok(null != TilloProviderDoc)
 
     const info = await seneca.post('sys:provider,provider:tillo,get:info')
-    expect(info.ok).to.equal(true)
-    expect(info.name).to.equal('tillo')
+    assert.equal(info.ok, true)
+    assert.equal(info.name, 'tillo')
 
     await seneca.close()
   })
@@ -78,19 +78,19 @@ describe('TilloProvider', () => {
 
   test('float-entity', async () => {
     const seneca = await makeSeneca()
-    expectEntityCmd(seneca, 'float', 'list')
+    assertEntityCmd(seneca, 'float', 'list')
     await seneca.close()
   })
 
   test('brand-entity', async () => {
     const seneca = await makeSeneca()
-    expectEntityCmd(seneca, 'brand', 'list')
+    assertEntityCmd(seneca, 'brand', 'list')
     await seneca.close()
   })
 
   test('dgc-entity', async () => {
     const seneca = await makeSeneca()
-    expectEntityCmd(seneca, 'dgc', 'save')
+    assertEntityCmd(seneca, 'dgc', 'save')
     await seneca.close()
   })
 
@@ -102,11 +102,11 @@ describe('TilloProvider', () => {
     })
     console.log('FLOATS', list[0])
 
-    expect(list.length).to.be.above(0)
+    assert.ok(list.length > 0)
 
     if (mock) {
-      expect(list[0].currency).to.equal('GBP')
-      expect(mock.calls[mock.calls.length - 1]).to.include({
+      assert.equal(list[0].currency, 'GBP')
+      assert.partialDeepStrictEqual(mock.calls[mock.calls.length - 1], {
         method: 'GET',
         url: '/api/v2/check-floats?currency=GBP',
         signed: true,
@@ -126,11 +126,11 @@ describe('TilloProvider', () => {
     })
     console.log('BRANDS', list)
 
-    expect(list.length).to.be.above(0)
+    assert.ok(list.length > 0)
 
     if (mock) {
-      expect(list[0].name).to.equal('hobbycraft')
-      expect(mock.calls[mock.calls.length - 1]).to.include({
+      assert.equal(list[0].name, 'hobbycraft')
+      assert.partialDeepStrictEqual(mock.calls[mock.calls.length - 1], {
         method: 'GET',
         url: '/api/v2/brands?detail=true&currency=GBP&country=GB',
         signed: true,
@@ -150,32 +150,32 @@ describe('TilloProvider', () => {
     })
     console.log('REDEEM TEMPLATE ', redeemTemplate)
 
-    expect(redeemTemplate).exist()
+    assert.ok(null != redeemTemplate)
 
     if (mock) {
-      expect(redeemTemplate.data.url).to.exist()
+      assert.ok(null != redeemTemplate.data.url)
       const call = mock.calls[mock.calls.length - 1]!
-      expect(call).to.include({
+      assert.partialDeepStrictEqual(call, {
         method: 'POST',
         url: '/api/v2/digital/issue',
         signed: true,
       })
-      expect(call.body).to.include({
+      assert.partialDeepStrictEqual(call.body, {
         brand: 'hobbycraft',
         delivery_method: 'url',
         fulfilment_by: 'partner',
         sector: 'other',
       })
-      expect(call.body.face_value).to.equal({ amount: 10, currency: 'GBP' })
+      assert.deepEqual(call.body.face_value, { amount: 10, currency: 'GBP' })
       const clientRequestId: string = call.body.client_request_id
-      expect(clientRequestId).to.startWith('user01-hobbycraft-digitalissue-10-')
+      assert.match(clientRequestId, /^user01-hobbycraft-digitalissue-10-/)
     }
 
     await seneca.close()
   })
 })
 
-function expectEntityCmd(seneca: any, name: string, cmd: string) {
+function assertEntityCmd(seneca: any, name: string, cmd: string) {
   const msg = {
     sys: 'entity',
     cmd,
@@ -184,7 +184,8 @@ function expectEntityCmd(seneca: any, name: string, cmd: string) {
     name,
   }
 
-  expect(seneca.find(msg).pattern).to.equal(
+  assert.equal(
+    seneca.find(msg).pattern,
     `base:tillo,cmd:${cmd},name:${name},sys:entity,zone:provider`,
   )
 }

@@ -50,7 +50,6 @@
     "seneca": "^4.0.0"
   },
   "devDependencies": {
-    "@hapi/code": "^9.0.3",
     "@seneca/entity": "^29.0.0",
     "@seneca/provider": "^5.0.0",
     "@types/node": "^26.1.2",
